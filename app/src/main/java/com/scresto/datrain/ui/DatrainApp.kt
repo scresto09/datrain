@@ -243,6 +243,7 @@ fun DatrainApp(
                 isFavorite = if (byNumber) numberFavorite != null else favorite != null && state.recent.isFavorite(favorite),
                 onDays = savedFavorite?.takeUnless { it.isTemporary }?.let { saved -> { daysFor = saved to false } },
                 onAlternatives = { vm.searchAlternatives(trip) },
+                onNext = savedFavorite?.let { saved -> { vm.searchNext(saved, (state.trackedJourney.firstOrNull() ?: trip).departure) } },
                 stopsTip = if (state.tour == null && Tips.STOPS !in state.recent.tipsSeen) { { vm.seeTip(Tips.STOPS) } } else null,
                 daysRestricted = savedFavorite?.days?.isNotEmpty() == true,
                 onToggleFavorite = when {
@@ -394,15 +395,17 @@ fun DatrainApp(
                 if (state.realtimeUnavailable) {
                     item { Text("Temps réel indisponible : seuls les horaires prévus sont affichés.") }
                 }
-                // Before the time asked, trains that may still be caught: a tap adds the hour before.
-                if (state.canLoadEarlier) {
-                    item(key = "earlier") {
-                        OutlinedButton(onClick = vm::loadEarlier, modifier = Modifier.fillMaxWidth()) { Text("Trains plus tôt") }
-                    }
-                }
                 if (state.tour == null && state.itineraries.isNotEmpty() && Tips.STAR !in state.recent.tipsSeen) {
                     item(key = "tip-star") {
-                        Tip("Touchez ☆ pour suivre ce train dans vos favoris.", onDismiss = { vm.seeTip(Tips.STAR) })
+                        Tip("Touchez un trajet, puis ☆ pour le suivre dans vos favoris.", onDismiss = { vm.seeTip(Tips.STAR) })
+                    }
+                }
+                // Before the time asked, trains that may still be caught: a tap adds the hour before.
+                // Earlier trains are of the day searched: under its date when it has results.
+                val earlierUnderDay = state.itineraries.firstOrNull()?.departure?.toLocalDate() == state.date
+                if (state.canLoadEarlier && !earlierUnderDay) {
+                    item(key = "earlier") {
+                        OutlinedButton(onClick = vm::loadEarlier, modifier = Modifier.fillMaxWidth()) { Text("Trains plus tôt") }
                     }
                 }
                 state.itineraries.groupBy { it.departure.toLocalDate() }.forEach { (day, itineraries) ->
@@ -411,6 +414,11 @@ fun DatrainApp(
                             day.format(DAY_FORMAT).replaceFirstChar { it.uppercase(Locale.FRENCH) },
                             style = MaterialTheme.typography.titleMedium,
                         )
+                    }
+                    if (state.canLoadEarlier && earlierUnderDay && day == state.date) {
+                        item(key = "earlier") {
+                            OutlinedButton(onClick = vm::loadEarlier, modifier = Modifier.fillMaxWidth()) { Text("Trains plus tôt") }
+                        }
                     }
                     items(itineraries, key = { it.id }) { itinerary ->
                         ItineraryCard(

@@ -68,13 +68,22 @@ internal class FavoritesLoader(
         val favorites = runs.map { it.favorite }
         return runs.map { run ->
             val rides = run.rides
-            if (rides == null || !Itinerary(rides).cancelled) return@map run.copy(alternatives = null, replacedBy = null)
+            if (rides == null) return@map run.copy(alternatives = null, replacedBy = null, following = null)
+            if (!Itinerary(rides).cancelled) {
+                // Only today: the line does not say the day.
+                val following = if (rides.first().trip.departure.toLocalDate() == now.toLocalDate()) {
+                    Alternatives.find(planner, run.favorite, rides, now, feed, updates).after
+                } else {
+                    null
+                }
+                return@map run.copy(alternatives = null, replacedBy = null, following = following)
+            }
             val replacement = TemporaryFollows.replacement(run.favorite, rides.first().trip.serviceDate, favorites)
             if (replacement != null) {
                 val leaves = runs.firstOrNull { it.favorite.isSameAs(replacement) }?.ride?.trip?.departure
-                return@map run.copy(alternatives = null, replacedBy = leaves?.let { "le ${it.format(TIME_FORMAT)}" } ?: "un suivi temporaire")
+                return@map run.copy(alternatives = null, replacedBy = leaves?.let { "le ${it.format(TIME_FORMAT)}" } ?: "un suivi temporaire", following = null)
             }
-            run.copy(alternatives = Alternatives.find(planner, run.favorite, rides, now, feed, updates), replacedBy = null)
+            run.copy(alternatives = Alternatives.find(planner, run.favorite, rides, now, feed, updates), replacedBy = null, following = null)
         }
     }
 

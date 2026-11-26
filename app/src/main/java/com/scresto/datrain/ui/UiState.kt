@@ -25,6 +25,8 @@ data class FavoriteRun(
     val late: List<RideLeg>? = null,
     /** In place of a cancelled run: the train before, while it can be caught, and the one after. */
     val alternatives: Alternatives? = null,
+    /** For a run not cancelled: the train after it between the same stations. */
+    val following: Itinerary? = null,
     /** In place of a cancelled run, the temporary follow taken: "le 17:09". */
     val replacedBy: String? = null,
 ) {

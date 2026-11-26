@@ -127,11 +127,17 @@ class SearchViewModel(application: Application) : AndroidViewModel(application) 
         searchAround(favorite, leaves, null)
     }
 
+    /** From the map of a favorite: the search between its stations, from this run on. */
+    fun searchNext(favorite: FavoriteTrain, leaves: LocalDateTime) = searchFrom(favorite, leaves.truncatedTo(ChronoUnit.MINUTES))
+
     private fun searchAround(favorite: FavoriteTrain, leaves: LocalDateTime, cancelledId: String?) {
         val planner = (_state.value.timetable as? TimetableState.Ready)?.planner ?: return
         val now = LocalDateTime.now(PARIS)
         val before = Alternatives.find(planner, favorite, leaves, cancelledId, now).before
-        val start = before?.departure ?: maxOf(leaves, now).truncatedTo(ChronoUnit.MINUTES)
+        searchFrom(favorite, before?.departure ?: maxOf(leaves, now).truncatedTo(ChronoUnit.MINUTES))
+    }
+
+    private fun searchFrom(favorite: FavoriteTrain, start: LocalDateTime) {
         val last = favorite.legs.last()
         _state.update {
             it.copy(

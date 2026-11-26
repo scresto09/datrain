@@ -115,6 +115,8 @@ fun TrainMapScreen(
     daysRestricted: Boolean = false,
     /** For a cancelled train: the search for the others between its stations. */
     onAlternatives: (() -> Unit)? = null,
+    /** For a favorite: the search between its stations, from this train on. */
+    onNext: (() -> Unit)? = null,
     /** Until closed once: how to see all the stops. */
     stopsTip: (() -> Unit)? = null,
     journey: List<Trip> = emptyList(),
@@ -270,6 +272,7 @@ fun TrainMapScreen(
                         state.position?.let(controller::focus)
                     },
                     onAlternatives = onAlternatives,
+                    onNext = onNext,
                     stopsTip = stopsTip,
                 ) { row ->
                     selected = row.uic
@@ -415,6 +418,7 @@ private fun InfoPanel(
     onShowStops: (Boolean) -> Unit,
     onTrainSelected: () -> Unit,
     onAlternatives: (() -> Unit)?,
+    onNext: (() -> Unit)?,
     stopsTip: (() -> Unit)?,
     onStopSelected: (StopRow) -> Unit,
 ) {
@@ -472,6 +476,9 @@ private fun InfoPanel(
             Text("⚠ $note", color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
         }
         TrainAlertsLine(state)
+        if (state.status != TrainStatus.Cancelled) {
+            onNext?.let { OutlinedButton(onClick = it) { Text("Trains suivants") } }
+        }
         state.collectedAt?.takeIf { state.status is TrainStatus.Live }?.let {
             val time = it.atZoneSameInstant(PARIS).format(CLOCK)
             Text(

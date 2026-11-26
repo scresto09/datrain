@@ -86,6 +86,9 @@ internal fun FavoriteCard(
                         modifier = Modifier.clickable(onClickLabel = "Choisir les jours suivis", onClick = onDays),
                     )
                 }
+                run.following?.let {
+                    AlternativeLine("Suivant", it, java.time.LocalDateTime.now(PARIS), isFollowed(it)) { onAlternative(it) }
+                }
             }
             if (showBell) {
                 IconButton(onClick = onBell) {
