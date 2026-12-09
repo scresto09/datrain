@@ -84,6 +84,17 @@ fun SourcesScreen(onBack: () -> Unit) {
                     "Datrain est une application indépendante. Elle n'est éditée ni par la SNCF ni par Île-de-France Mobilités, et n'est affiliée à aucun de ces organismes."
                 )
             }
+            item { Heading("Code source") }
+            item {
+                Text(
+                    text(
+                        "© 2026 Sylvain Cresto. Sous licence " to null,
+                        "GPL 3" to "https://www.gnu.org/licenses/gpl-3.0.html",
+                        " : " to null,
+                        "github.com/scresto09/datrain" to "https://github.com/scresto09/datrain",
+                    ),
+                )
+            }
             item { Heading("Horaires") }
             item {
                 Text(
@@ -151,17 +162,6 @@ fun SourcesScreen(onBack: () -> Unit) {
                         ". Tracés ferroviaires et référentiel des gares : données diffusées par " to null,
                         "Train Nomade" to "https://www.data.gouv.fr/dataservices/api-train-nomade-departs-et-arrivees-des-gares-sncf-temps-reel-et-horaires-prevus",
                         "." to null,
-                    ),
-                )
-            }
-            item { Heading("Code source") }
-            item {
-                Text(
-                    text(
-                        "Sous licence " to null,
-                        "GPL 3" to "https://www.gnu.org/licenses/gpl-3.0.html",
-                        " : " to null,
-                        "github.com/scresto09/datrain" to "https://github.com/scresto09/datrain",
                     ),
                 )
             }
